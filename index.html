@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Athenaeum Library Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <script src="js/data.js"></script>
+  <style>
+    body.auth-checking .app-shell { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body class="auth-checking">
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Fixed Deep Navy Sidebar -->
+    <aside class="app-sidebar" id="appSidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <img src="assets/icons/logo.svg" alt="Library Logo" />
+          <div>
+            <div class="brand-title" id="sidebarLibraryName">Athenaeum LMS</div>
+            <div class="brand-subtitle" id="sidebarInstitutionName">AJCE Central Library</div>
+          </div>
+        </div>
+        <button class="btn btn-sm text-white d-lg-none p-1" id="closeSidebarBtn" aria-label="Close sidebar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Overview</div>
+        <button class="sidebar-link active" data-page="dashboard">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <div class="sidebar-section-label">Catalog &amp; People</div>
+        <button class="sidebar-link" data-page="books">
+          <i class="bi bi-book-half"></i>
+          <span>Books</span>
+          <span class="sidebar-badge" id="navBooksBadge">0</span>
+        </button>
+        <button class="sidebar-link" data-page="categories">
+          <i class="bi bi-tags-fill"></i>
+          <span>Categories</span>
+        </button>
+        <button class="sidebar-link" data-page="members">
+          <i class="bi bi-people-fill"></i>
+          <span>Members</span>
+          <span class="sidebar-badge" id="navMembersBadge">0</span>
+        </button>
+
+        <div class="sidebar-section-label">Circulation</div>
+        <button class="sidebar-link" data-page="issue">
+          <i class="bi bi-journal-arrow-up"></i>
+          <span>Issue Books</span>
+        </button>
+        <button class="sidebar-link" data-page="return">
+          <i class="bi bi-journal-arrow-down"></i>
+          <span>Return Books</span>
+          <span class="sidebar-badge" id="navIssuedBadge">0</span>
+        </button>
+        <button class="sidebar-link" data-page="fines">
+          <i class="bi bi-cash-coin"></i>
+          <span>Fine Management</span>
+          <span class="sidebar-badge bg-danger d-none" id="navOverdueBadge">0</span>
+        </button>
+
+        <div class="sidebar-section-label">Analytics &amp; System</div>
+        <button class="sidebar-link" data-page="reports">
+          <i class="bi bi-file-earmark-bar-graph-fill"></i>
+          <span>Reports</span>
+        </button>
+        <button class="sidebar-link" data-page="settings">
+          <i class="bi bi-gear-fill"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-link text-danger-emphasis" id="sidebarLogoutBtn" style="color: #fca5a5;">
+          <i class="bi bi-box-arrow-left"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="app-main">
+      <!-- Top Navigation Bar -->
+      <header class="app-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="icon-btn d-lg-none" id="openSidebarBtn" aria-label="Open menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+
+          <div class="topbar-search">
+            <i class="bi bi-search"></i>
+            <input
+              type="search"
+              class="form-control"
+              id="globalSearchInput"
+              placeholder="Search books, members, or issue ID..."
+              autocomplete="off"
+            />
+            <div class="global-search-results" id="globalSearchResults"></div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Light / Dark Theme" aria-label="Toggle theme">
+            <i class="bi bi-moon-stars" id="themeToggleIcon"></i>
+          </button>
+
+          <!-- Notifications Dropdown -->
+          <div class="dropdown">
+            <button
+              class="icon-btn"
+              type="button"
+              id="notifDropdownBtn"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="Notifications"
+            >
+              <i class="bi bi-bell"></i>
+              <span class="notif-dot d-none" id="notifCountBadge">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end notif-dropdown shadow-lg" aria-labelledby="notifDropdownBtn">
+              <div class="surface-card-header py-2 px-3">
+                <span class="fw-600 text-sm">Library Alerts</span>
+                <span class="text-xs text-muted-custom" id="notifSummaryLabel">All clear</span>
+              </div>
+              <div class="notif-list p-2" id="notifDropdownList"></div>
+            </div>
+          </div>
+
+          <!-- Admin Profile Dropdown -->
+          <div class="dropdown">
+            <div
+              class="admin-profile-pill"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              role="button"
+            >
+              <div class="admin-avatar" id="topbarAdminAvatar">MG</div>
+              <div class="admin-profile-meta lh-sm pe-1">
+                <div class="fw-600 text-sm" id="topbarAdminName">Mahadev G</div>
+                <div class="text-xs text-muted-custom" id="topbarAdminRole">Administrator</div>
+              </div>
+              <i class="bi bi-chevron-down text-xs text-muted-custom"></i>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-600 text-sm" id="dropdownAdminName">Mahadev G</div>
+                <div class="text-xs text-muted-custom" id="dropdownAdminEmail">admin@ajce.in</div>
+              </li>
+              <li>
+                <button class="dropdown-item py-2 text-sm" data-nav="settings">
+                  <i class="bi bi-gear me-2"></i>Library Settings
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item py-2 text-sm" data-nav="reports">
+                  <i class="bi bi-file-earmark-spreadsheet me-2"></i>View Reports
+                </button>
+              </li>
+              <li><hr class="dropdown-divider my-1" /></li>
+              <li>
+                <button class="dropdown-item py-2 text-sm text-danger" id="topbarLogoutBtn">
+                  <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic SPA Pages -->
+      <main class="app-content">
+        <!-- ==================== 1. DASHBOARD ==================== -->
+        <section id="page-dashboard" class="page-section active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Library Overview</h1>
+              <p class="page-subtitle">Real-time catalog metrics, circulation activity, and overdue alerts.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-outline-secondary" data-nav="books">
+                <i class="bi bi-plus-circle"></i> Add Book
+              </button>
+              <button class="btn btn-outline-secondary" data-nav="members">
+                <i class="bi bi-person-plus"></i> Add Member
+              </button>
+              <button class="btn btn-primary" data-nav="issue">
+                <i class="bi bi-journal-arrow-up"></i> Issue Book
+              </button>
+              <button class="btn btn-navy" data-nav="return">
+                <i class="bi bi-journal-arrow-down"></i> Return Book
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards Row -->
+          <div class="row g-3 mb-4" id="dashboardKpiRow"></div>
+
+          <!-- Charts Row -->
+          <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+              <div class="surface-card h-100">
+                <div class="surface-card-header">
+                  <div>
+                    <h2 class="fs-6 fw-600 mb-0">Monthly Book Issuing</h2>
+                    <span class="text-xs text-muted-custom">Books issued per month (last 6 months)</span>
+                  </div>
+                  <span class="status-badge status-info">Live Data</span>
+                </div>
+                <div class="surface-card-body">
+                  <div class="chart-box">
+                    <canvas id="monthlyIssueChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="surface-card h-100">
+                <div class="surface-card-header">
+                  <div>
+                    <h2 class="fs-6 fw-600 mb-0">Monthly Book Returns</h2>
+                    <span class="text-xs text-muted-custom">Completed returns per month (last 6 months)</span>
+                  </div>
+                  <span class="status-badge status-success">Live Data</span>
+                </div>
+                <div class="surface-card-body">
+                  <div class="chart-box">
+                    <canvas id="monthlyReturnChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overdue Alerts + Recently Added Books + Recent Transactions -->
+          <div class="row g-3">
+            <div class="col-xl-4">
+              <div class="surface-card h-100">
+                <div class="surface-card-header">
+                  <h2 class="fs-6 fw-600 mb-0">
+                    <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> Overdue Alerts
+                  </h2>
+                  <button class="btn btn-link btn-sm p-0" data-nav="fines">Manage Fines</button>
+                </div>
+                <div class="surface-card-body" id="dashboardOverdueList"></div>
+              </div>
+            </div>
+
+            <div class="col-xl-4">
+              <div class="surface-card h-100">
+                <div class="surface-card-header">
+                  <h2 class="fs-6 fw-600 mb-0">Recently Added Books</h2>
+                  <button class="btn btn-link btn-sm p-0" data-nav="books">View Catalog</button>
+                </div>
+                <div class="surface-card-body" id="dashboardRecentBooks"></div>
+              </div>
+            </div>
+
+            <div class="col-xl-4">
+              <div class="surface-card h-100">
+                <div class="surface-card-header">
+                  <h2 class="fs-6 fw-600 mb-0">Recent Transactions &amp; Activity</h2>
+                  <button class="btn btn-link btn-sm p-0" data-nav="return">Circulation</button>
+                </div>
+                <div class="surface-card-body" id="dashboardRecentActivity"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. BOOKS ==================== -->
+        <section id="page-books" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Book Catalog</h1>
+              <p class="page-subtitle">Manage library inventory, availability, ISBNs, and book metadata.</p>
+            </div>
+            <div class="d-flex gap-2">
+              <div class="btn-group" role="group" aria-label="View mode">
+                <button type="button" class="btn btn-outline-secondary active" id="booksViewTableBtn" title="Table View">
+                  <i class="bi bi-table"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="booksViewGridBtn" title="Card Grid View">
+                  <i class="bi bi-grid-3x3-gap"></i>
+                </button>
+              </div>
+              <button class="btn btn-primary" id="openAddBookBtn">
+                <i class="bi bi-plus-lg"></i> Add New Book
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div class="surface-card mb-3">
+            <div class="surface-card-body py-3">
+              <div class="row g-2 align-items-center">
+                <div class="col-md-4">
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" class="form-control" id="bookSearchInput" placeholder="Search title, author, ISBN, or ID..." />
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="bookCategoryFilter">
+                    <option value="">All Categories</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <select class="form-select" id="bookAvailabilityFilter">
+                    <option value="">All Availability</option>
+                    <option value="available">Available Only</option>
+                    <option value="low">Low Stock (&le; 2)</option>
+                    <option value="unavailable">Out of Stock</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="bookSortSelect">
+                    <option value="newest">Sort: Recently Added</option>
+                    <option value="title_asc">Sort: Title (A &rarr; Z)</option>
+                    <option value="title_desc">Sort: Title (Z &rarr; A)</option>
+                    <option value="author_asc">Sort: Author (A &rarr; Z)</option>
+                    <option value="available_desc">Sort: Most Available</option>
+                    <option value="year_desc">Sort: Publication Year</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Books Container -->
+          <div class="surface-card">
+            <div id="booksTableContainer" class="table-responsive"></div>
+            <div id="booksGridContainer" class="p-3 d-none"></div>
+            <div class="pagination-bar" id="booksPaginationBar"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. CATEGORIES ==================== -->
+        <section id="page-categories" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Book Categories</h1>
+              <p class="page-subtitle">Organize catalog collections and browse titles by subject area.</p>
+            </div>
+            <button class="btn btn-primary" id="openAddCategoryBtn">
+              <i class="bi bi-plus-lg"></i> Add Category
+            </button>
+          </div>
+
+          <div class="row g-3" id="categoriesGrid"></div>
+        </section>
+
+        <!-- ==================== 4. MEMBERS ==================== -->
+        <section id="page-members" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Library Members</h1>
+              <p class="page-subtitle">Manage student and faculty memberships, status, and borrowing records.</p>
+            </div>
+            <button class="btn btn-primary" id="openAddMemberBtn">
+              <i class="bi bi-person-plus-fill"></i> Register Member
+            </button>
+          </div>
+
+          <div class="surface-card mb-3">
+            <div class="surface-card-body py-3">
+              <div class="row g-2 align-items-center">
+                <div class="col-md-6">
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" class="form-control" id="memberSearchInput" placeholder="Search by member name, email, phone, or ID..." />
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="memberStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+                <div class="col-md-3 text-md-end text-muted-custom text-sm" id="memberCountSummary"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="table-responsive" id="membersTableContainer"></div>
+            <div class="pagination-bar" id="membersPaginationBar"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. ISSUE BOOKS ==================== -->
+        <section id="page-issue" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Issue Books</h1>
+              <p class="page-subtitle">Assign books to active members with automated due-date &amp; limit validation.</p>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-5">
+              <div class="surface-card">
+                <div class="surface-card-header">
+                  <h2 class="fs-6 fw-600 mb-0">New Book Issue</h2>
+                  <span class="text-xs text-muted-custom" id="issuePolicyBadge"></span>
+                </div>
+                <div class="surface-card-body">
+                  <form id="issueBookForm" novalidate>
+                    <div class="mb-3">
+                      <label for="issueMemberSelect" class="form-label">Select Member <span class="text-danger">*</span></label>
+                      <select class="form-select" id="issueMemberSelect" required></select>
+                      <div class="form-text" id="issueMemberInfo"></div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="issueBookSearch" class="form-label">Search &amp; Select Book <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control mb-2" id="issueBookSearch" placeholder="Filter book list by title, author, or ISBN..." />
+                      <select class="form-select" id="issueBookSelect" required></select>
+                      <div class="form-text" id="issueBookInfo"></div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                      <div class="col-sm-6">
+                        <label for="issueDateInput" class="form-label">Issue Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="issueDateInput" required />
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="dueDateInput" class="form-label">Due Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="dueDateInput" required />
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="issueRemarksInput" class="form-label">Remarks (Optional)</label>
+                      <input type="text" class="form-control" id="issueRemarksInput" placeholder="e.g. Lab reference, semester study" />
+                    </div>
+
+                    <div id="issueValidationAlert" class="alert alert-warning d-none py-2 text-sm"></div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                      <i class="bi bi-check2-circle"></i> Confirm &amp; Issue Book
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-7">
+              <div class="surface-card">
+                <div class="surface-card-header">
+                  <h2 class="fs-6 fw-600 mb-0">Issue History</h2>
+                  <input type="search" class="form-control form-control-sm" id="issueHistorySearch" placeholder="Search issues..." style="max-width: 220px;" />
+                </div>
+                <div class="table-responsive" id="issueHistoryTableContainer"></div>
+                <div class="pagination-bar" id="issueHistoryPagination"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. RETURN BOOKS ==================== -->
+        <section id="page-return" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Return Books</h1>
+              <p class="page-subtitle">Process book returns, calculate overdue fines, and review completed returns.</p>
+            </div>
+          </div>
+
+          <div class="surface-card mb-4">
+            <div class="surface-card-header flex-wrap">
+              <div>
+                <h2 class="fs-6 fw-600 mb-0">Currently Issued Books</h2>
+                <span class="text-xs text-muted-custom">Find a transaction by Issue ID, Member Name/ID, or Book Title</span>
+              </div>
+              <div class="d-flex gap-2">
+                <input type="search" class="form-control form-control-sm" id="returnSearchInput" placeholder="Search active issues..." style="width: 250px;" />
+                <select class="form-select form-select-sm" id="returnFilterSelect" style="width: 150px;">
+                  <option value="">All Issued</option>
+                  <option value="overdue">Overdue Only</option>
+                  <option value="ontime">On Time</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive" id="activeIssuedTableContainer"></div>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-header">
+              <h2 class="fs-6 fw-600 mb-0">Completed Return History</h2>
+              <span class="text-xs text-muted-custom" id="completedReturnCount"></span>
+            </div>
+            <div class="table-responsive" id="completedReturnsTableContainer"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. FINE MANAGEMENT ==================== -->
+        <section id="page-fines" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Fine Management</h1>
+              <p class="page-subtitle">Track automatic overdue charges, collect payments, and audit fine history.</p>
+            </div>
+            <div class="status-badge status-info" id="fineRateDisplayBadge">Rate: ₹10 / day</div>
+          </div>
+
+          <div class="row g-3 mb-4" id="finesSummaryRow"></div>
+
+          <div class="surface-card">
+            <div class="surface-card-header flex-wrap">
+              <ul class="nav nav-pills gap-1" id="fineTabs">
+                <li class="nav-item">
+                  <button class="nav-link active py-1 px-3 text-sm" data-fine-tab="unpaid">Outstanding &amp; Accruing</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link py-1 px-3 text-sm" data-fine-tab="paid">Paid History</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link py-1 px-3 text-sm" data-fine-tab="all">All Records</button>
+                </li>
+              </ul>
+              <input type="search" class="form-control form-control-sm" id="fineSearchInput" placeholder="Search member or book..." style="max-width: 240px;" />
+            </div>
+            <div class="table-responsive" id="finesTableContainer"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. REPORTS ==================== -->
+        <section id="page-reports" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Reports &amp; Analytics</h1>
+              <p class="page-subtitle">Generate operational reports with date &amp; category filters, CSV export, and print view.</p>
+            </div>
+            <div class="d-flex gap-2 no-print">
+              <button class="btn btn-outline-secondary" id="printReportBtn">
+                <i class="bi bi-printer"></i> Print Report
+              </button>
+              <button class="btn btn-primary" id="exportCsvBtn">
+                <i class="bi bi-download"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card mb-3 no-print">
+            <div class="surface-card-body py-3">
+              <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                  <label class="form-label" for="reportTypeSelect">Report Type</label>
+                  <select class="form-select" id="reportTypeSelect">
+                    <option value="inventory">Book Inventory Report</option>
+                    <option value="available">Available Books Report</option>
+                    <option value="issued">Issued Books Report</option>
+                    <option value="members">Member Report</option>
+                    <option value="overdue">Overdue Books Report</option>
+                    <option value="fines">Fine Collection Report</option>
+                    <option value="history">Issue &amp; Return History</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label" for="reportCategoryFilter">Category Filter</label>
+                  <select class="form-select" id="reportCategoryFilter">
+                    <option value="">All Categories</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label" for="reportDateFrom">From Date</label>
+                  <input type="date" class="form-control" id="reportDateFrom" />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label" for="reportDateTo">To Date</label>
+                  <input type="date" class="form-control" id="reportDateTo" />
+                </div>
+                <div class="col-md-2">
+                  <button class="btn btn-outline-secondary w-100" id="resetReportFiltersBtn">
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-header">
+              <div>
+                <h2 class="fs-6 fw-600 mb-0" id="reportHeading">Book Inventory Report</h2>
+                <span class="text-xs text-muted-custom" id="reportMetaInfo"></span>
+              </div>
+              <span class="status-badge status-neutral" id="reportRowCount">0 records</span>
+            </div>
+            <div class="table-responsive" id="reportTableContainer"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 9. SETTINGS ==================== -->
+        <section id="page-settings" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">System Settings</h1>
+              <p class="page-subtitle">Configure library policies, administrator profile, alerts, and appearance.</p>
+            </div>
+            <button class="btn btn-outline-secondary" id="resetDemoDataBtn">
+              <i class="bi bi-arrow-clockwise"></i> Refresh Data
+            </button>
+          </div>
+
+          <form id="settingsForm" novalidate>
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <div class="surface-card h-100">
+                  <div class="surface-card-header">
+                    <h2 class="fs-6 fw-600 mb-0">Library &amp; Administrator Profile</h2>
+                  </div>
+                  <div class="surface-card-body">
+                    <div class="mb-3">
+                      <label class="form-label" for="setLibraryName">Library Name</label>
+                      <input type="text" class="form-control" id="setLibraryName" required />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="setInstitutionName">Institution Name</label>
+                      <input type="text" class="form-control" id="setInstitutionName" required />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="setAdminName">Administrator Name</label>
+                      <input type="text" class="form-control" id="setAdminName" required />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="setAdminEmail">Administrator Email</label>
+                      <input type="email" class="form-control" id="setAdminEmail" required />
+                    </div>
+                    <div class="mb-0">
+                      <label class="form-label" for="setAdminRole">Administrator Title</label>
+                      <input type="text" class="form-control" id="setAdminRole" required />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-6">
+                <div class="surface-card h-100">
+                  <div class="surface-card-header">
+                    <h2 class="fs-6 fw-600 mb-0">Circulation Policies &amp; Preferences</h2>
+                  </div>
+                  <div class="surface-card-body">
+                    <div class="row g-3 mb-3">
+                      <div class="col-sm-6">
+                        <label class="form-label" for="setMaxBorrow">Max Borrowing Limit (Books)</label>
+                        <input type="number" min="1" max="20" class="form-control" id="setMaxBorrow" required />
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label" for="setBorrowDays">Default Borrowing Period (Days)</label>
+                        <input type="number" min="1" max="90" class="form-control" id="setBorrowDays" required />
+                      </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                      <div class="col-sm-6">
+                        <label class="form-label" for="setFinePerDay">Fine Per Overdue Day (₹)</label>
+                        <input type="number" min="0" max="500" class="form-control" id="setFinePerDay" required />
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label" for="setLowStock">Low-Stock Warning Threshold</label>
+                        <input type="number" min="0" max="20" class="form-control" id="setLowStock" required />
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label" for="setThemeSelect">Interface Theme</label>
+                      <select class="form-select" id="setThemeSelect">
+                        <option value="light">Light Enterprise Theme (Default)</option>
+                        <option value="dark">Dark Slate Theme</option>
+                      </select>
+                    </div>
+
+                    <div class="border-top pt-3 mt-3">
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" id="setNotifyOverdue" />
+                        <label class="form-check-label text-sm" for="setNotifyOverdue">Show overdue book alert notifications</label>
+                      </div>
+                      <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="setNotifyLowStock" />
+                        <label class="form-check-label text-sm" for="setNotifyLowStock">Show low-stock catalog warnings</label>
+                      </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                      <i class="bi bi-save"></i> Save Settings
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Book Add/Edit Modal -->
+  <div class="modal fade" id="bookModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600" id="bookModalTitle">Add New Book</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="bookForm" novalidate>
+          <div class="modal-body">
+            <input type="hidden" id="bookFormId" />
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label class="form-label" for="bookTitleInput">Book Title <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="bookTitleInput" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="bookIsbnInput">ISBN <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="bookIsbnInput" placeholder="978-..." required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="bookAuthorInput">Author <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="bookAuthorInput" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="bookCategoryInput">Category <span class="text-danger">*</span></label>
+                <select class="form-select" id="bookCategoryInput" required></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="bookPublisherInput">Publisher <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="bookPublisherInput" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="bookYearInput">Pub. Year <span class="text-danger">*</span></label>
+                <input type="number" min="1800" max="2030" class="form-control" id="bookYearInput" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="bookLanguageInput">Language</label>
+                <input type="text" class="form-control" id="bookLanguageInput" value="English" required />
+              </div>
+              <div class="col-md-2">
+                <label class="form-label" for="bookCopiesInput">Copies <span class="text-danger">*</span></label>
+                <input type="number" min="1" max="500" class="form-control" id="bookCopiesInput" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="bookCoverPreset">Cover Art Preset</label>
+                <select class="form-select" id="bookCoverPreset">
+                  <option value="assets/images/cover-cs.svg">Computer Science Navy</option>
+                  <option value="assets/images/cover-data.svg">Data &amp; AI Slate</option>
+                  <option value="assets/images/cover-cloud.svg">Cloud &amp; Systems Emerald</option>
+                  <option value="assets/images/cover-mgmt.svg">Engineering Indigo</option>
+                  <option value="assets/images/cover-lit.svg">Literature Amber</option>
+                  <option value="custom">Custom Cover Image URL</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="bookCoverUrlInput">Custom Cover URL (Optional)</label>
+                <input type="url" class="form-control" id="bookCoverUrlInput" placeholder="https://..." disabled />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="bookDescInput">Book Description</label>
+                <textarea class="form-control" id="bookDescInput" rows="3" placeholder="Brief synopsis or syllabus notes..."></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="bookSaveBtn">Save Book</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book Details Modal -->
+  <div class="modal fade" id="bookDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600">Book Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="bookDetailsBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Add/Edit Modal -->
+  <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600" id="categoryModalTitle">Add Category</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="categoryForm" novalidate>
+          <div class="modal-body">
+            <input type="hidden" id="categoryFormId" />
+            <div class="mb-3">
+              <label class="form-label" for="categoryNameInput">Category Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="categoryNameInput" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="categoryColorInput">Accent Color</label>
+              <input type="color" class="form-control form-control-color" id="categoryColorInput" value="#2563eb" />
+            </div>
+            <div class="mb-0">
+              <label class="form-label" for="categoryDescInput">Description</label>
+              <textarea class="form-control" id="categoryDescInput" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Category</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Books Modal -->
+  <div class="modal fade" id="categoryBooksModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600" id="categoryBooksTitle">Books in Category</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="categoryBooksBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Add/Edit Modal -->
+  <div class="modal fade" id="memberModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600" id="memberModalTitle">Register Member</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="memberForm" novalidate>
+          <div class="modal-body">
+            <input type="hidden" id="memberFormId" />
+            <div class="mb-3">
+              <label class="form-label" for="memberNameInput">Full Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="memberNameInput" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="memberEmailInput">Email Address <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" id="memberEmailInput" required />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-sm-7">
+                <label class="form-label" for="memberPhoneInput">Phone Number <span class="text-danger">*</span></label>
+                <input type="tel" class="form-control" id="memberPhoneInput" placeholder="+91 98470..." required />
+              </div>
+              <div class="col-sm-5">
+                <label class="form-label" for="memberStatusInput">Membership Status</label>
+                <select class="form-select" id="memberStatusInput">
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-0">
+              <label class="form-label" for="memberAddressInput">Address <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="memberAddressInput" rows="2" required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Member</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Profile & Borrowing History Modal -->
+  <div class="modal fade" id="memberProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600">Member Profile &amp; Borrowing History</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="memberProfileBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Return Confirmation Modal -->
+  <div class="modal fade" id="returnModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600">Confirm Book Return</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="returnConfirmForm">
+          <div class="modal-body" id="returnModalBody"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check2-circle"></i> Confirm Return
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fine Payment Modal -->
+  <div class="modal fade" id="finePayModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600">Record Fine Payment</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="finePayForm">
+          <div class="modal-body" id="finePayBody"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-cash-stack"></i> Mark as Paid
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Confirm Dialog -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-600 fs-6" id="confirmModalTitle">Confirm Action</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-sm" id="confirmModalMessage">Are you sure?</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-danger" id="confirmModalBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container-custom" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/books.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/members.js"></script>
+  <script src="js/transactions.js"></script>
+  <script src="js/fines.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>
